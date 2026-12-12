@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Friendship Museum</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Warm Nostalgic & Handwritten Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Confetti Celebration Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Playfair Display"', 'serif'],
+            hand: ['"Caveat"', 'cursive'],
+            note: ['"Patrick Hand"', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #E7E2D8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .paper-surface {
+      background-color: #FAF6EE;
+      background-image: radial-gradient(rgba(168, 152, 130, 0.14) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    .lined-paper {
+      background-color: #FFFDF7;
+      background-image: linear-gradient(#E5DFD3 1px, transparent 1px);
+      background-size: 100% 2.15rem;
+      line-height: 2.15rem;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    .door-perspective {
+      perspective: 1200px;
+    }
+    .door-leaf {
+      transform-origin: left center;
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .door-leaf.open {
+      transform: rotateY(-108deg);
+    }
+
+    @keyframes knockRipple {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .knock-ripple {
+      animation: knockRipple 0.65s ease-out forwards;
+    }
+
+    @keyframes sealBreak {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      40% { transform: scale(1.22) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(0) rotate(22deg); opacity: 0; }
+    }
+    .seal-break {
+      animation: sealBreak 0.55s cubic-bezier(0.36, 0, 0.66, -0.56) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(-11deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-11deg); opacity: 0.95; }
+    }
+    .stamp-slam {
+      animation: stampSlam 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:items-center sm:py-6">
+
+  <!-- 🎵 Background Music (2026.mp3) -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="2026.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Main Mobile-First Museum Container -->
+  <div id="app-shell" class="w-full max-w-md min-h-screen sm:min-h-[820px] sm:max-h-[880px] paper-surface sm:rounded-[34px] sm:shadow-2xl sm:border sm:border-stone-300/80 flex flex-col relative overflow-hidden">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-amber-50 text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90%]">
+      Notification
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header id="museum-header" class="px-5 pt-4 pb-2 flex items-center justify-between z-30">
+      <!-- Edit button hidden — only sound toggle shown -->
+      <span id="museum-badge" class="bg-stone-900 text-amber-100 text-[10px] font-extrabold tracking-widest uppercase px-3 py-1 rounded-full shadow-2xs">
+        PRIVATE MUSEUM
+      </span>
+
+      <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 rounded-full bg-white/90 backdrop-blur border border-stone-200 flex items-center justify-center text-stone-700 shadow-2xs" title="Toggle Sound">
+        🔊
+      </button>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main id="museum-stage" class="flex-1 flex flex-col justify-between px-5 pb-6 overflow-y-auto no-scrollbar">
+      <!-- Rendered dynamically by JS -->
+    </main>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MUSEUM DATA
+    // =========================================================================
+    const MUSEUM_DATA = {
+      friendName: "Goru",
+      creatorName: "Wakil",
+      friendshipType: "Childhood Best Friend",
+      startDate: "2018-02-10",
+      pin: "1212",
+      pinHint: "DDMM",
+      hideEditButtonWhenShared: true,
+      backgroundMusic: "2026.mp3",
+
+      favoritePhoto: "12122026.png",
+      photoCaption: "Our Core Memory — Unforgettable Day",
+
+      stickyNotes: [
+        "You’re a fucking idiot.",
+        "You are dog shit.",
+        "tui kuttar putki!",
+        "tui ekta nunur dhon!", 
+        "tui ekta khankir voda!",
+        "tui kuttar gaar"
+      ],
+
+      letterTitle: "A letter sealed just for you",
+      letterMessage: "Happy birthday to you dear Arafat Satter. Many many happy returns of the day. Allah bless you and your family. On your special day I will promise you I will always stand with you. Always there for you in your good and bad times. 🥰❤️✨💫🦋",
+      waxSealEmoji: "💛",
+
+      contractClauses: [
+        "I promise to always take your side in public, even if you're wrong.",
+        "I will always be just one call away, no matter the time or distance.",
+        "I promise to keep your secrets like they're my own life's treasure.",
+        "I promise to never let you feel alone, even in a room full of strangers."
+      ]
+    };
+
+    function getDefaultMemoryArt(friend, creator) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+        <defs>
+          <linearGradient id="warmSky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FDE68A"/>
+            <stop offset="50%" stop-color="#FDBA74"/>
+            <stop offset="100%" stop-color="#99F6E4"/>
+          </linearGradient>
+        </defs>
+        <rect width="500" height="500" fill="url(#warmSky)"/>
+        <circle cx="250" cy="195" r="92" fill="#F59E0B" opacity="0.85"/>
+        <path d="M0 345 Q130 285 270 340 T500 320 L500 500 L0 500 Z" fill="#117A65" opacity="0.92"/>
+        <circle cx="202" cy="255" r="24" fill="#1C1917"/>
+        <path d="M166 365 C166 306, 238 306, 238 365 Z" fill="#1C1917"/>
+        <circle cx="298" cy="262" r="22" fill="#1C1917"/>
+        <path d="M264 365 C264 310, 332 310, 332 365 Z" fill="#1C1917"/>
+        <rect x="75" y="48" width="350" height="50" rx="25" fill="#FFFDF9" opacity="0.94"/>
+        <text x="250" y="79" font-family="Georgia, serif" font-size="19" font-weight="bold" fill="#1C1917" text-anchor="middle">✨ ${friend} &amp; ${creator} ✨</text>
+        <text x="250" y="455" font-family="sans-serif" font-size="15" font-weight="bold" fill="#FEF3C7" letter-spacing="2" text-anchor="middle">EST. FRIENDSHIP ARCHIVE</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    // =========================================================================
+    // 2. SOUND SYNTHESIZER
+    // =========================================================================
+    const AudioFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, type = 'sine', duration = 0.25, vol = 0.11, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+      tap() { this.playTone(540, 'sine', 0.08, 0.07); },
+      knock() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.15);
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      },
+      chime() {
+        this.playTone(523.25, 'sine', 0.4, 0.10, 0);
+        this.playTone(659.25, 'sine', 0.45, 0.10, 0.09);
+        this.playTone(783.99, 'sine', 0.6, 0.11, 0.18);
+      },
+      success() {
+        this.playTone(523.25, 'triangle', 0.28, 0.11, 0);
+        this.playTone(659.25, 'triangle', 0.28, 0.11, 0.09);
+        this.playTone(783.99, 'triangle', 0.32, 0.11, 0.18);
+        this.playTone(1046.5, 'sine', 0.65, 0.14, 0.28);
+      },
+      error() {
+        this.playTone(210, 'sawtooth', 0.16, 0.08, 0);
+        this.playTone(175, 'sawtooth', 0.22, 0.08, 0.11);
+      },
+      stamp() {
+        this.knock();
+        this.playTone(310, 'sine', 0.18, 0.12, 0.04);
+      }
+    };
+
+    function playBackgroundMusic() {
+      const music = document.getElementById('bg-music');
+      if (!music) return;
+      music.volume = 0.35;
+      const p = music.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+
+    function toggleSound() {
+      AudioFX.enabled = !AudioFX.enabled;
+      document.getElementById('sound-btn').textContent = AudioFX.enabled ? '🔊' : '🔇';
+      const music = document.getElementById('bg-music');
+      if (music) {
+        if (AudioFX.enabled) {
+          music.play().catch(() => {});
+        } else {
+          music.pause();
+        }
+      }
+      showToast(AudioFX.enabled ? 'Sound enabled' : 'Sound muted');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2500);
+    }
+
+    // =========================================================================
+    // 3. RUNTIME STATE
+    // =========================================================================
+    const runtime = {
+      screen: 'pin',
+      enteredPin: '',
+      knockCount: 0,
+      doorOpened: false,
+      bandTied: false,
+      dayTimer: null,
+      scratchRevealed: false,
+      puzzleTiles: [],
+      puzzleSelected: null,
+      puzzleMoves: 0,
+      puzzleSolved: false,
+      puzzlePeeking: false,
+      openedNotes: [],
+      envelopeBroken: false,
+      checkedClauses: [],
+      signatureDataUrl: null,
+      contractSealed: false
+    };
+
+    function getActivePhoto() {
+      return MUSEUM_DATA.favoritePhoto || getDefaultMemoryArt(MUSEUM_DATA.friendName, MUSEUM_DATA.creatorName);
+    }
+
+    function goToScreen(nextScreen) {
+      if (runtime.dayTimer) {
+        clearInterval(runtime.dayTimer);
+        runtime.dayTimer = null;
+      }
+      AudioFX.tap();
+      runtime.screen = nextScreen;
+      renderMuseum();
+      document.getElementById('museum-stage').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderBottomNav(activeRoomNum) {
+      const rooms = [
+        { id: 'room1', icon: '🚪', label: 'Door' },
+        { id: 'room2', icon: '⏳', label: 'Days' },
+        { id: 'room3', icon: '🪙', label: 'Scratch' },
+        { id: 'room4', icon: '🧩', label: 'Puzzle' },
+        { id: 'room5', icon: '📌', label: 'Notes' },
+        { id: 'room6', icon: '✉️', label: 'Letter' },
+        { id: 'room7', icon: '✍️', label: 'Sign' }
+      ];
+      return `
+        <nav class="bg-white/95 backdrop-blur border border-stone-200/90 rounded-2xl px-2.5 py-2 flex items-center justify-between shadow-xs mt-4">
+          ${rooms.map((r, idx) => {
+            const num = idx + 1;
+            const current = num === activeRoomNum;
+            const done = num < activeRoomNum;
+            return `
+              <button type="button" onclick="goToScreen('${r.id}')"
+                class="w-8 h-8 rounded-full text-xs flex items-center justify-center transition ${current ? 'bg-[#117A65] text-white scale-110 shadow-xs font-bold' : done ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-400'}"
+                title="Room ${num}: ${r.label}">
+                ${current ? num : r.icon}
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    function renderMuseum() {
+      const stage = document.getElementById('museum-stage');
+      const badge = document.getElementById('museum-badge');
+
+      badge.textContent = `FOR ${MUSEUM_DATA.friendName.toUpperCase()}`;
+
+      stage.innerHTML = '';
+      stage.className = 'flex-1 flex flex-col justify-between px-5 pb-6 overflow-y-auto no-scrollbar fade-in';
+
+      switch (runtime.screen) {
+        case 'pin': renderPinLockScreen(stage); break;
+        case 'room1': renderRoom1Door(stage); break;
+        case 'room2': renderRoom2DaysCounter(stage); break;
+        case 'room3': renderRoom3ScratchCard(stage); break;
+        case 'room4': renderRoom4PhotoPuzzle(stage); break;
+        case 'room5': renderRoom5StickyNotes(stage); break;
+        case 'room6': renderRoom6WaxLetter(stage); break;
+        case 'room7': renderRoom7ContractAndCert(stage); break;
+      }
+    }
+
+    // =========================================================================
+    // PIN LOCK SCREEN
+    // =========================================================================
+    function renderPinLockScreen(container) {
+      const digits = [0, 1, 2, 3].map(i => runtime.enteredPin[i] || '');
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', '⌫'];
+
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-5 py-2">
+          <div class="w-20 h-20 mx-auto bg-white border-2 border-amber-200 rounded-3xl shadow-sm flex items-center justify-center relative">
+            <span class="text-3xl">🏛️</span>
+            <span class="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-[#117A65] text-white text-xs flex items-center justify-center shadow">🔒</span>
+          </div>
+
+          <div class="space-y-1">
+            <h1 class="font-display text-3xl font-extrabold text-stone-900">
+              For ${escapeHtml(MUSEUM_DATA.friendName)}
+            </h1>
+            <p class="text-xs text-stone-600 max-w-[260px] mx-auto">
+              ${escapeHtml(MUSEUM_DATA.creatorName)} built this private museum for you. Enter the 4-digit PIN to step inside.
+            </p>
+          </div>
+
+          <div id="pin-display-row" class="grid grid-cols-4 gap-3 max-w-[240px] mx-auto">
+            ${digits.map(d => `
+              <div class="h-14 bg-white border-2 ${d ? 'border-[#117A65]' : 'border-stone-300'} rounded-2xl flex items-center justify-center text-2xl font-extrabold text-stone-900 shadow-2xs transition">
+                ${d ? '●' : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          ${MUSEUM_DATA.pinHint ? `
+            <div class="max-w-[280px] mx-auto bg-amber-100/80 border border-amber-300/70 rounded-xl px-3.5 py-2 text-[11px] text-amber-950">
+              💡 Hint: <strong>${escapeHtml(MUSEUM_DATA.pinHint)}</strong>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-3 gap-2.5 max-w-[270px] mx-auto pt-1">
+            ${keys.map(k => {
+              const isAction = k === 'Clear' || k === '⌫';
+              return `
+                <button type="button" onclick="pressPinKey('${k}')"
+                  class="h-13 py-3 rounded-2xl font-bold ${isAction ? 'text-xs bg-stone-200/80 text-stone-700' : 'text-xl bg-white border border-stone-200/90 text-stone-900 shadow-2xs'} active:scale-95 transition">
+                  ${k}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function pressPinKey(key) {
+      if (key === 'Clear') {
+        AudioFX.tap();
+        runtime.enteredPin = '';
+        renderMuseum();
+        return;
+      }
+      if (key === '⌫') {
+        AudioFX.tap();
+        runtime.enteredPin = runtime.enteredPin.slice(0, -1);
+        renderMuseum();
+        return;
+      }
+      if (runtime.enteredPin.length >= 4) return;
+      AudioFX.tap();
+      runtime.enteredPin += key;
+      renderMuseum();
+
+      if (runtime.enteredPin.length === 4) {
+        setTimeout(() => {
+          if (runtime.enteredPin === MUSEUM_DATA.pin) {
+            AudioFX.chime();
+            playBackgroundMusic();
+            goToScreen('room1');
+          } else {
+            AudioFX.error();
+            const row = document.getElementById('pin-display-row');
+            if (row) {
+              row.classList.remove('animate-shake');
+              void row.offsetWidth;
+              row.classList.add('animate-shake');
+            }
+            showToast('Incorrect PIN! Try again.');
+            setTimeout(() => {
+              runtime.enteredPin = '';
+              renderMuseum();
+            }, 420);
+          }
+        }, 160);
+      }
+    }
+
+    // =========================================================================
+    // ROOM 1: DOOR
+    // =========================================================================
+    function renderRoom1Door(container) {
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-5 py-2">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-[#117A65]">
+              ROOM 1 · THE ENTRANCE
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+              The Museum of <span class="text-[#117A65]">${escapeHtml(MUSEUM_DATA.friendName)}</span>
+            </h1>
+            <p class="text-xs text-stone-600">Curated exclusively by ${escapeHtml(MUSEUM_DATA.creatorName)}</p>
+          </div>
+
+          <div class="door-perspective w-64 h-80 mx-auto relative rounded-t-full bg-amber-900/20 p-2.5 shadow-xl">
+            <div class="w-full h-full rounded-t-full bg-gradient-to-b from-amber-100 via-amber-200 to-amber-400 flex flex-col items-center justify-center p-5 text-stone-900 shadow-inner">
+              <span class="text-3xl mb-1">✨</span>
+              <div class="font-display text-xl font-extrabold">Come on in!</div>
+              <p class="font-note text-base text-stone-800 mt-1">6 rooms of memories await inside.</p>
+            </div>
+
+            <div id="museum-door-leaf" onclick="knockOnDoor(event)"
+              class="door-leaf ${runtime.doorOpened ? 'open' : ''} cursor-pointer absolute inset-2.5 rounded-t-full bg-[#146C58] border-4 border-[#0E4F40] shadow-lg flex flex-col items-center justify-between py-6 px-4 select-none overflow-hidden">
+              
+              <svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" viewBox="0 0 200 280" fill="none">
+                <path d="M25 260 V100 C25 45, 175 45, 175 100 V260 Z" stroke="#FDE68A" stroke-width="3" stroke-dasharray="6 4"/>
+                <rect x="42" y="150" width="116" height="90" rx="8" stroke="#FDE68A" stroke-width="2.5"/>
+              </svg>
+
+              <div class="relative bg-[#FEF08A] border border-amber-300 text-stone-900 px-3.5 py-2.5 rounded-lg shadow-md transform -rotate-2 mt-2">
+                <div class="w-8 h-2.5 bg-amber-200/80 mx-auto -mt-3.5 mb-1 rounded-xs"></div>
+                <div class="font-hand text-2xl font-bold leading-none">Knock 3 times!</div>
+                <div class="text-[10px] font-bold text-amber-900 mt-1">(${runtime.knockCount} / 3 knocks)</div>
+              </div>
+
+              <div class="w-12 h-12 rounded-full border-4 border-amber-300 bg-amber-500/30 flex items-center justify-center shadow-md">
+                <div class="w-3 h-3 rounded-full bg-amber-200"></div>
+              </div>
+
+              <div class="text-[10px] font-extrabold tracking-widest uppercase text-amber-200/90">
+                TAP DOOR TO KNOCK
+              </div>
+
+              <div id="ripple-layer" class="pointer-events-none absolute inset-0"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-center gap-2">
+            ${[1, 2, 3].map(n => `
+              <span class="w-3 h-3 rounded-full transition-all ${runtime.knockCount >= n ? 'bg-amber-500 scale-125' : 'bg-stone-300'}"></span>
+            `).join('')}
+          </div>
+        </div>
+
+        ${renderBottomNav(1)}
+      `;
+    }
+
+    function knockOnDoor(e) {
+      if (runtime.doorOpened) return;
+      AudioFX.knock();
+      runtime.knockCount++;
+
+      const layer = document.getElementById('ripple-layer');
+      if (layer && e) {
+        const rect = layer.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rip = document.createElement('span');
+        rip.style.left = `${x - 24}px`;
+        rip.style.top = `${y - 24}px`;
+        rip.className = 'knock-ripple absolute w-12 h-12 rounded-full border-4 border-amber-200 pointer-events-none';
+        layer.appendChild(rip);
+      }
+
+      if (runtime.knockCount >= 3) {
+        runtime.doorOpened = true;
+        renderMuseum();
+        setTimeout(() => {
+          AudioFX.chime();
+          goToScreen('room2');
+        }, 1450);
+      } else {
+        setTimeout(() => renderMuseum(), 220);
+      }
+    }
+
+    // =========================================================================
+    // ROOM 2: DAYS COUNTER
+    // =========================================================================
+    function renderRoom2DaysCounter(container) {
+      const start = new Date(MUSEUM_DATA.startDate || '2020-01-01');
+      const startLabel = isNaN(start.getTime())
+        ? 'Day One'
+        : start.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-5">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700">
+              ROOM 2
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+              ${escapeHtml(MUSEUM_DATA.friendshipType)}
+            </h1>
+            <p class="text-xs text-stone-600">Together since <strong>${startLabel}</strong></p>
+          </div>
+
+          <div class="bg-[#FFFDF8] border-2 border-amber-200/90 rounded-3xl p-5 shadow-sm space-y-4">
+            <div>
+              <div id="live-days" class="font-display text-5xl font-extrabold text-[#117A65]">0</div>
+              <div class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-stone-400 mt-1">
+                DAYS OF FRIENDSHIP
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-stone-200/80">
+              <div class="bg-amber-50/70 rounded-2xl p-2.5">
+                <div id="live-hours" class="font-display text-xl font-extrabold text-stone-900">0</div>
+                <div class="text-[9px] font-bold uppercase text-stone-500">HOURS</div>
+              </div>
+              <div class="bg-amber-50/70 rounded-2xl p-2.5">
+                <div id="live-mins" class="font-display text-xl font-extrabold text-stone-900">0</div>
+                <div class="text-[9px] font-bold uppercase text-stone-500">MINUTES</div>
+              </div>
+              <div class="bg-amber-50/70 rounded-2xl p-2.5">
+                <div id="live-secs" class="font-display text-xl font-extrabold text-amber-600">0</div>
+                <div class="text-[9px] font-bold uppercase text-stone-500">SECONDS</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <svg viewBox="0 0 340 48" class="w-full h-11 overflow-visible">
+              <path d="M10 24 Q 90 2, 170 24 T 330 24" fill="none"
+                stroke="${runtime.bandTied ? '#E11D48' : '#D6D3D1'}" stroke-width="7" stroke-linecap="round" class="transition-all duration-700" />
+              <path d="M10 24 Q 90 46, 170 24 T 330 24" fill="none"
+                stroke="${runtime.bandTied ? '#F59E0B' : '#E7E5E4'}" stroke-width="7" stroke-linecap="round" class="transition-all duration-700" />
+              ${runtime.bandTied ? `<circle cx="170" cy="24" r="13" fill="#117A65" /><text x="170" y="28" font-size="11" text-anchor="middle" fill="#FFF">♥</text>` : ''}
+            </svg>
+
+            ${!runtime.bandTied ? `
+              <button onclick="tieBandAction()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md transition">
+                Tie on your Friendship Band 🧶
+              </button>
+            ` : `
+              <button onclick="goToScreen('room3')" class="w-full bg-[#117A65] text-white font-bold text-sm py-3.5 rounded-2xl shadow-md transition">
+                Next: Reveal Secret Photo →
+              </button>
+            `}
+          </div>
+        </div>
+
+        ${renderBottomNav(2)}
+      `;
+
+      function updateLiveTime() {
+        const base = isNaN(start.getTime()) ? new Date('2020-01-01') : start;
+        const diff = Math.max(86400000, Date.now() - base.getTime());
+        const totalSecs = Math.floor(diff / 1000);
+        const days = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        const dEl = document.getElementById('live-days');
+        const hEl = document.getElementById('live-hours');
+        const mEl = document.getElementById('live-mins');
+        const sEl = document.getElementById('live-secs');
+        if (dEl) dEl.textContent = days.toLocaleString();
+        if (hEl) hEl.textContent = String(hours).padStart(2, '0');
+        if (mEl) mEl.textContent = String(mins).padStart(2, '0');
+        if (sEl) sEl.textContent = String(secs).padStart(2, '0');
+      }
+
+      updateLiveTime();
+      runtime.dayTimer = setInterval(updateLiveTime, 1000);
+    }
+
+    function tieBandAction() {
+      runtime.bandTied = true;
+      AudioFX.success();
+      if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } });
+      renderMuseum();
+    }
+
+    // =========================================================================
+    // ROOM 3: SCRATCH CARD
+    // =========================================================================
+    function renderRoom3ScratchCard(container) {
+      const photoUrl = getActivePhoto();
+
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700">
+              ROOM 3 · THE HIDDEN EXHIBIT
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+              Scratch to reveal our <span class="text-[#117A65]">favorite photo!</span>
+            </h1>
+            <p class="text-xs text-stone-600">Rub your finger or mouse across the gold foil below.</p>
+          </div>
+
+          <div class="bg-white p-3 pb-4 rounded-2xl border-2 border-amber-300/80 shadow-md max-w-[290px] mx-auto space-y-2.5">
+            <div id="scratch-wrap" class="relative w-full aspect-square rounded-xl overflow-hidden bg-stone-100 select-none touch-none">
+              <img src="${photoUrl}" alt="Favorite Memory" class="w-full h-full object-cover pointer-events-none" />
+              <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+            </div>
+            <div class="font-hand text-2xl font-bold text-stone-800">
+              ${escapeHtml(MUSEUM_DATA.photoCaption)}
+            </div>
+          </div>
+
+          <button onclick="goToScreen('room4')" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md transition">
+            Next: Photo Restoration Puzzle →
+          </button>
+        </div>
+
+        ${renderBottomNav(3)}
+      `;
+
+      setupScratchCanvas();
+    }
+
+    function setupScratchCanvas() {
+      const wrap = document.getElementById('scratch-wrap');
+      const canvas = document.getElementById('scratch-canvas');
+      if (!wrap || !canvas) return;
+
+      const size = wrap.clientWidth || 264;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      if (runtime.scratchRevealed) {
+        canvas.style.display = 'none';
+        return;
+      }
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#E6C77A');
+      grad.addColorStop(0.5, '#C9A24B');
+      grad.addColorStop(1, '#DFBE6F');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 4;
+      for (let i = -size; i < size * 2; i += 18) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + size, size);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#4A3712';
+      ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🪙 Scratch Here!', size / 2, size / 2 - 4);
+      ctx.font = 'bold 10px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('RUB TO REVEAL MEMORY', size / 2, size / 2 + 16);
+
+      let isScratching = false;
+
+      function eraseAt(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        const y = (clientY - rect.top) * (canvas.height / rect.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function evaluateCompletion() {
+        if (runtime.scratchRevealed) return;
+        const imgData = ctx.getImageData(0, 0, size, size).data;
+        let transparentCount = 0;
+        const step = 32;
+        for (let i = 3; i < imgData.length; i += step) {
+          if (imgData[i] === 0) transparentCount++;
+        }
+        const ratio = transparentCount / (imgData.length / step);
+        if (ratio > 0.45) {
+          runtime.scratchRevealed = true;
+          canvas.style.transition = 'opacity 0.55s ease';
+          canvas.style.opacity = '0';
+          AudioFX.chime();
+          if (typeof confetti === 'function') confetti({ particleCount: 45, spread: 60, origin: { y: 0.6 } });
+        }
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        isScratching = true;
+        eraseAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointermove', e => {
+        if (isScratching) eraseAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        if (isScratching) {
+          isScratching = false;
+          evaluateCompletion();
+        }
+      });
+    }
+
+    // =========================================================================
+    // ROOM 4: PHOTO PUZZLE
+    // =========================================================================
+    function renderRoom4PhotoPuzzle(container) {
+      const photoUrl = getActivePhoto();
+      const grid = 3;
+
+      if (runtime.puzzleTiles.length !== 9) {
+        runtime.puzzleTiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        do {
+          for (let i = 8; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [runtime.puzzleTiles[i], runtime.puzzleTiles[j]] = [runtime.puzzleTiles[j], runtime.puzzleTiles[i]];
+          }
+        } while (runtime.puzzleTiles.every((val, idx) => val === idx));
+      }
+
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-3.5">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700">
+              ROOM 4 · RESTORATION DESK
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+              Put this memory <span class="text-[#117A65]">back together.</span>
+            </h1>
+            <p class="text-xs text-stone-600">Tap any two tiles to swap their positions.</p>
+          </div>
+
+          <div class="bg-white p-2.5 rounded-2xl border-2 border-stone-200 shadow-md max-w-[280px] mx-auto">
+            ${runtime.puzzlePeeking ? `
+              <img src="${photoUrl}" alt="Peek" class="w-full aspect-square object-cover rounded-xl" />
+            ` : `
+              <div class="grid grid-cols-3 gap-1 aspect-square rounded-xl overflow-hidden bg-stone-200">
+                ${runtime.puzzleTiles.map((pieceIdx, slotIdx) => {
+                  const row = Math.floor(pieceIdx / grid);
+                  const col = pieceIdx % grid;
+                  const bgX = (col / 2) * 100;
+                  const bgY = (row / 2) * 100;
+                  const isSelected = runtime.puzzleSelected === slotIdx;
+                  return `
+                    <button type="button" onclick="handlePuzzleTap(${slotIdx})"
+                      style="background-image:url('${photoUrl}'); background-size:300%; background-position:${bgX}% ${bgY}%;"
+                      class="w-full h-full transition-transform ${isSelected ? 'ring-3 ring-amber-400 scale-95 z-10' : ''}">
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="flex items-center justify-center gap-2">
+            <span class="bg-white border border-stone-200 px-3.5 py-1 rounded-full text-xs font-bold text-stone-700">
+              Moves: ${runtime.puzzleMoves}
+            </span>
+            <button type="button"
+              onpointerdown="runtime.puzzlePeeking=true; renderMuseum();"
+              onpointerup="runtime.puzzlePeeking=false; renderMuseum();"
+              onpointerleave="runtime.puzzlePeeking=false; renderMuseum();"
+              class="bg-white border border-stone-200 px-3.5 py-1 rounded-full text-xs font-bold text-stone-700 select-none">
+              👁️ Hold to peek
+            </button>
+          </div>
+
+          ${runtime.puzzleSolved ? `
+            <button onclick="goToScreen('room5')" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">
+              Solved! Next: Sticky Notes Wall →
+            </button>
+          ` : `
+            <button type="button" onclick="autoSolvePuzzle()" class="text-xs font-bold text-stone-500 hover:text-stone-800 underline">
+              Auto-solve puzzle
+            </button>
+          `}
+        </div>
+
+        ${renderBottomNav(4)}
+      `;
+    }
+
+    function handlePuzzleTap(slotIdx) {
+      if (runtime.puzzleSolved) return;
+      AudioFX.tap();
+      if (runtime.puzzleSelected === null) {
+        runtime.puzzleSelected = slotIdx;
+      } else if (runtime.puzzleSelected === slotIdx) {
+        runtime.puzzleSelected = null;
+      } else {
+        const a = runtime.puzzleSelected;
+        const b = slotIdx;
+        [runtime.puzzleTiles[a], runtime.puzzleTiles[b]] = [runtime.puzzleTiles[b], runtime.puzzleTiles[a]];
+        runtime.puzzleSelected = null;
+        runtime.puzzleMoves++;
+        if (runtime.puzzleTiles.every((val, idx) => val === idx)) {
+          runtime.puzzleSolved = true;
+          AudioFX.success();
+          if (typeof confetti === 'function') confetti({ particleCount: 65, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+      renderMuseum();
+    }
+
+    function autoSolvePuzzle() {
+      runtime.puzzleTiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      runtime.puzzleSolved = true;
+      AudioFX.success();
+      if (typeof confetti === 'function') confetti({ particleCount: 65, spread: 70, origin: { y: 0.6 } });
+      renderMuseum();
+    }
+
+    // =========================================================================
+    // ROOM 5: STICKY NOTES
+    // =========================================================================
+    function renderRoom5StickyNotes(container) {
+      const notes = MUSEUM_DATA.stickyNotes;
+      const palette = [
+        { bg: '#FEF08A', border: '#FACC15', text: '#713F12', pin: '📌' },
+        { bg: '#FBCFE8', border: '#F472B6', text: '#831843', pin: '📍' },
+        { bg: '#A7F3D0', border: '#34D399', text: '#064E3B', pin: '📌' },
+        { bg: '#BAE6FD', border: '#38BDF8', text: '#0C4A6E', pin: '📍' },
+        { bg: '#DDD6FE', border: '#A78BFA', text: '#4C1D95', pin: '📌' },
+        { bg: '#FED7AA', border: '#FB923C', text: '#7C2D12', pin: '📍' }
+      ];
+      const allOpened = runtime.openedNotes.length >= notes.length;
+
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700">
+              ROOM 5 · THE NOTE WALL
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+            What Wakil actually thinks of <span class="text-[#117A65]">you</span>
+            </h1>
+            <p class="text-xs text-stone-600">Tap each pinned sticky note to read what's written on it.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            ${notes.map((text, idx) => {
+              const isOpen = runtime.openedNotes.includes(idx);
+              const style = palette[idx % palette.length];
+              const tilt = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+              return `
+                <button type="button" onclick="openStickyNote(${idx})"
+                  style="background-color:${isOpen ? style.bg : '#EFECE6'}; border-color:${isOpen ? style.border : '#D6D3D1'}; color:${isOpen ? style.text : '#57534E'};"
+                  class="min-h-[96px] p-3.5 rounded-2xl border-2 transition flex flex-col items-center justify-center text-center shadow-xs transform ${tilt}">
+                  ${isOpen ? `
+                    <span class="font-note text-lg leading-snug fade-in">${escapeHtml(text)}</span>
+                  ` : `
+                    <span class="text-lg mb-0.5">${style.pin}</span>
+                    <span class="text-[10px] font-extrabold tracking-widest uppercase">NOTE #${idx + 1}</span>
+                  `}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="text-xs font-semibold text-stone-500">
+            ${runtime.openedNotes.length} of ${notes.length} notes opened
+          </div>
+
+          ${allOpened ? `
+            <button onclick="goToScreen('room6')" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">
+              Next: Open Wax-Sealed Letter →
+            </button>
+          ` : `
+            <button disabled class="w-full bg-stone-200 text-stone-400 font-bold text-xs py-3.5 rounded-2xl cursor-not-allowed">
+              Open all notes to unlock the next room
+            </button>
+          `}
+        </div>
+
+        ${renderBottomNav(5)}
+      `;
+    }
+
+    function openStickyNote(idx) {
+      if (!runtime.openedNotes.includes(idx)) {
+        AudioFX.tap();
+        runtime.openedNotes.push(idx);
+        renderMuseum();
+      }
+    }
+
+    // =========================================================================
+    // ROOM 6: WAX LETTER
+    // =========================================================================
+    function renderRoom6WaxLetter(container) {
+      container.innerHTML = `
+        <div class="my-auto text-center space-y-5">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700">
+              ROOM 6 · THE READING ROOM
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+              ${escapeHtml(MUSEUM_DATA.letterTitle)}
+            </h1>
+          </div>
+
+          ${!runtime.envelopeBroken ? `
+            <div onclick="breakWaxSeal()"
+              class="cursor-pointer max-w-[300px] mx-auto my-3 relative h-52 rounded-2xl bg-gradient-to-br from-[#C89666] to-[#9C6B3E] shadow-xl flex items-center justify-center overflow-hidden group">
+              <div class="absolute top-0 inset-x-0 h-28 bg-[#D9A777] shadow-md" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+              <div id="wax-seal-btn" class="relative z-10 w-16 h-16 rounded-full bg-gradient-to-br from-rose-600 to-red-800 border-4 border-amber-300/60 shadow-lg flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                ${MUSEUM_DATA.waxSealEmoji}
+              </div>
+            </div>
+            <p class="text-xs font-bold text-stone-600">✨ Tap the wax seal to break it open</p>
+          ` : `
+            <div class="lined-paper border border-stone-300 rounded-3xl p-6 text-left shadow-md space-y-4 fade-in">
+              <p class="font-note text-xl text-stone-800 whitespace-pre-line">
+                ${escapeHtml(MUSEUM_DATA.letterMessage)}
+              </p>
+              <div class="font-hand text-3xl font-bold text-right text-[#117A65]">
+                — Forever yours, ${escapeHtml(MUSEUM_DATA.creatorName)}
+              </div>
+            </div>
+
+            <button onclick="goToScreen('room7')" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">
+              Final Room: Sign Friendship Contract →
+            </button>
+          `}
+        </div>
+
+        ${renderBottomNav(6)}
+      `;
+    }
+
+    function breakWaxSeal() {
+      const seal = document.getElementById('wax-seal-btn');
+      if (seal) seal.classList.add('seal-break');
+      AudioFX.stamp();
+      setTimeout(() => {
+        AudioFX.chime();
+        runtime.envelopeBroken = true;
+        renderMuseum();
+      }, 480);
+    }
+
+    // =========================================================================
+    // ROOM 7: CONTRACT & CERTIFICATE
+    // =========================================================================
+    function renderRoom7ContractAndCert(container) {
+      const clauses = MUSEUM_DATA.contractClauses;
+      const start = new Date(MUSEUM_DATA.startDate);
+      const sinceText = isNaN(start.getTime()) ? '' : ` since ${start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
+      const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+      if (runtime.contractSealed) {
+        container.innerHTML = `
+          <div class="my-auto text-center space-y-4 fade-in">
+            <div class="space-y-1">
+              <div class="text-3xl">🏅</div>
+              <h1 class="font-display text-2xl font-extrabold text-stone-900">
+                Official Certificate
+              </h1>
+              <p class="text-xs text-stone-600">Signed, sealed, and archived forever.</p>
+            </div>
+
+            <div class="bg-[#FFFDF8] border-2 border-amber-400 rounded-3xl p-5 shadow-md space-y-3 relative">
+              <div class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-amber-800">
+                CERTIFICATE OF LIFELONG FRIENDSHIP
+              </div>
+
+              <h2 class="font-display text-2xl font-extrabold text-stone-900">
+                ${escapeHtml(MUSEUM_DATA.friendName)} &amp; ${escapeHtml(MUSEUM_DATA.creatorName)}
+              </h2>
+
+              <p class="text-xs text-stone-600 max-w-[260px] mx-auto leading-relaxed">
+                Certified <strong>${escapeHtml(MUSEUM_DATA.friendshipType)}</strong>${sinceText}. Renewed on ${todayStr} with zero option to cancel.
+              </p>
+
+              <div class="py-1 flex justify-center">
+                <img src="${runtime.signatureDataUrl}" alt="Friend Signature" class="h-14 object-contain" />
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-stone-200">
+                <span class="text-[9px] font-extrabold tracking-widest uppercase text-stone-400">
+                  SIGNED BY ${escapeHtml(MUSEUM_DATA.friendName.toUpperCase())}
+                </span>
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 shadow flex items-center justify-center text-white text-xs">
+                  ✓
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <button onclick="downloadCertificatePNG()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">
+                📸 Download Certificate as Image
+              </button>
+              <button onclick="runtime.contractSealed=false; renderMuseum();" class="text-xs font-bold text-stone-500 underline">
+                View Contract & Re-sign
+              </button>
+            </div>
+          </div>
+
+          ${renderBottomNav(7)}
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="my-auto space-y-3.5">
+          <div class="text-center space-y-1">
+            <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-700">
+              ROOM 7 · FRIENDSHIP CONTRACT
+            </div>
+            <h1 class="font-display text-2xl font-extrabold text-stone-900">
+              Tick each promise & <span class="text-[#117A65]">sign.</span>
+            </h1>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-3xl p-4 shadow-sm space-y-3 relative overflow-hidden">
+            <div class="text-center text-[10px] font-extrabold tracking-widest uppercase text-stone-400">
+              AGREEMENT BETWEEN ${escapeHtml(MUSEUM_DATA.creatorName.toUpperCase())} &amp; ${escapeHtml(MUSEUM_DATA.friendName.toUpperCase())}
+            </div>
+
+            <div class="space-y-1.5">
+              ${clauses.map((c, idx) => {
+                const checked = runtime.checkedClauses.includes(idx);
+                return `
+                  <button type="button" onclick="toggleClause(${idx})"
+                    class="w-full p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center gap-2.5 transition ${checked ? 'bg-teal-50/70 border-teal-300 text-stone-900' : 'bg-stone-50 border-stone-200 text-stone-700'}">
+                    <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-white text-xs ${checked ? 'bg-[#117A65]' : 'bg-white border border-stone-300'}">
+                      ${checked ? '✓' : ''}
+                    </span>
+                    <span>${escapeHtml(c)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="pt-1 space-y-1">
+              <div class="text-[10px] font-extrabold tracking-widest uppercase text-stone-400">
+                SIGN WITH YOUR FINGER OR MOUSE
+              </div>
+              <div class="relative bg-[#FAF6EE] border-2 border-dashed border-stone-300 rounded-2xl h-28 touch-none overflow-hidden">
+                <canvas id="signature-canvas" class="w-full h-full cursor-crosshair"></canvas>
+                <div id="sig-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-stone-300 font-display text-base font-bold">
+                  sign here
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-stone-600">${escapeHtml(MUSEUM_DATA.friendName)}</span>
+                <button type="button" onclick="clearSignaturePad()" class="text-xs font-bold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="sealContractAction()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md">
+            Seal Friendship & Get Certificate ✍️
+          </button>
+        </div>
+
+        ${renderBottomNav(7)}
+      `;
+
+      setupSignatureCanvas();
+    }
+
+    function toggleClause(idx) {
+      AudioFX.tap();
+      const pos = runtime.checkedClauses.indexOf(idx);
+      if (pos > -1) runtime.checkedClauses.splice(pos, 1);
+      else runtime.checkedClauses.push(idx);
+      renderMuseum();
+    }
+
+    function clearSignaturePad() {
+      AudioFX.tap();
+      runtime.signatureDataUrl = null;
+      renderMuseum();
+    }
+
+    function setupSignatureCanvas() {
+      const canvas = document.getElementById('signature-canvas');
+      const hint = document.getElementById('sig-hint');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 300;
+      canvas.height = rect.height || 112;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#1E3A8A';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (runtime.signatureDataUrl) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = runtime.signatureDataUrl;
+        if (hint) hint.classList.add('hidden');
+      }
+
+      let drawing = false;
+      function getCoords(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (canvas.width / r.width),
+          y: (e.clientY - r.top) * (canvas.height / r.height)
+        };
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        drawing = true;
+        if (hint) hint.classList.add('hidden');
+        const p = getCoords(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!drawing) return;
+        const p = getCoords(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      window.addEventListener('pointerup', () => {
+        if (drawing) {
+          drawing = false;
+          runtime.signatureDataUrl = canvas.toDataURL('image/png');
+        }
+      });
+    }
+
+    function sealContractAction() {
+      if (runtime.checkedClauses.length < MUSEUM_DATA.contractClauses.length) {
+        AudioFX.error();
+        showToast('Please tick all friendship promises first!');
+        return;
+      }
+      if (!runtime.signatureDataUrl) {
+        AudioFX.error();
+        showToast('Please draw your signature in the box!');
+        return;
+      }
+      AudioFX.stamp();
+      runtime.contractSealed = true;
+      if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+      renderMuseum();
+    }
+
+    function downloadCertificatePNG() {
+      AudioFX.success();
+      const canvas = document.createElement('canvas');
+      canvas.width = 840;
+      canvas.height = 580;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFDF8';
+      ctx.fillRect(0, 0, 840, 580);
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(24, 24, 792, 532);
+
+      ctx.fillStyle = '#92400E';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OFFICIAL CERTIFICATE OF LIFELONG FRIENDSHIP', 420, 95);
+
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 46px Georgia, serif';
+      ctx.fillText(`${MUSEUM_DATA.friendName} & ${MUSEUM_DATA.creatorName}`, 420, 175);
+
+      ctx.fillStyle = '#57534E';
+      ctx.font = '20px sans-serif';
+      const todayStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      ctx.fillText(`Certified ${MUSEUM_DATA.friendshipType} · Sealed on ${todayStr}`, 420, 232);
+      ctx.fillText('Renewed indefinitely with zero option to cancel.', 420, 268);
+
+      const finish = () => {
+        ctx.fillStyle = '#D97706';
+        ctx.beginPath();
+        ctx.arc(705, 465, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('🏅', 705, 475);
+
+        const link = document.createElement('a');
+        link.download = `Friendship_Certificate_${MUSEUM_DATA.friendName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Certificate downloaded!');
+      };
+
+      if (runtime.signatureDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 290, 315, 260, 110);
+          finish();
+        };
+        img.src = runtime.signatureDataUrl;
+      } else {
+        finish();
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // BOOT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMuseum();
+
+      // প্রথম ক্লিকেই গান চালু (autoplay ব্লক bypass)
+      const startMusicOnce = () => {
+        playBackgroundMusic();
+        document.removeEventListener('click', startMusicOnce);
+        document.removeEventListener('touchstart', startMusicOnce);
+        document.removeEventListener('keydown', startMusicOnce);
+      };
+      document.addEventListener('click', startMusicOnce, { once: true });
+      document.addEventListener('touchstart', startMusicOnce, { once: true });
+      document.addEventListener('keydown', startMusicOnce, { once: true });
+    });
+  </script>
+</body>
+</html>
